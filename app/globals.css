@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: 'Inter', sans-serif;
+
+  --color-background: var(--cream);
+  --color-foreground: var(--text);
+  --color-card: var(--white);
+  --color-card-foreground: var(--text);
+
+  --color-brand: var(--red);
+  --color-brand-dark: var(--red-dark);
+  --color-brand-light: var(--red-light);
+  --color-brand-mid: var(--red-mid);
+
+  --color-cream: var(--cream);
+  --color-cream-d: var(--cream-d);
+  --color-cream-dd: var(--cream-dd);
+  --color-paper: var(--white);
+
+  --color-ink: var(--text);
+  --color-ink-s: var(--text-s);
+  --color-ink-m: var(--text-m);
+
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-b: var(--ok-b);
+
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-b: var(--warn-b);
+
+  --color-info: var(--blue);
+  --color-info-bg: var(--blue-bg);
+  --color-info-b: var(--blue-b);
+
+  --color-line: var(--border);
+  --color-line-s: var(--border-s);
+
+  --color-danger: #b91c1c;
+  --color-danger-b: #fca5a5;
+  --color-danger-bg: #fef2f2;
+
+  --radius-brand: 8px;
+}
+
+:root {
+  --red: #d41c24;
+  --red-dark: #a81219;
+  --red-light: #fceaea;
+  --red-mid: #f5c0c2;
+  --cream: #f4f1e3;
+  --cream-d: #e8e4d0;
+  --cream-dd: #d9d4bc;
+  --white: #ffffff;
+  --text: #1a1208;
+  --text-s: #5c4f35;
+  --text-m: #9c8f75;
+  --ok: #2a6b3c;
+  --ok-bg: #e8f5ec;
+  --ok-b: #a3d4b0;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --warn-b: #fcd34d;
+  --blue: #1a55a0;
+  --blue-bg: #eaf2fc;
+  --blue-b: #92bae8;
+  --border: #ddd8c4;
+  --border-s: #c8c2aa;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  background: var(--cream);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-s);
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+   Print Optimization for 80mm Thermal Printers and Direct Receipts
+   ========================================================================== */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Hide entire interface during print */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Show exclusively the printable ticket container */
+  #printable-ticket,
+  #printable-ticket * {
+    visibility: visible !important;
+  }
+
+  #printable-ticket {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    min-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 4mm 5mm !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
