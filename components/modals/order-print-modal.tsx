@@ -324,7 +324,7 @@ export function OrderPrintModal({ order, mode, onClose }: Props) {
         <div className="flex items-center justify-between border-b border-line bg-cream px-4 py-3">
           <div className="flex items-center gap-2">
             <Printer className="h-4 w-4 text-brand" />
-            <span className="text-[13px] font-bold text-ink">
+            <span className="text-[15px] font-bold text-ink">
               {isTicket ? 'Ticket de Venta' : 'Comanda de Cocina'} {order.num}
             </span>
           </div>

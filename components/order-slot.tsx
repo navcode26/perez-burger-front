@@ -112,7 +112,7 @@ export function OrderSlot({
 
       {/* Fila Superior: Código del pedido arriba a la izquierda como referencia interna secundaria, Accesos Rápidos y Badge de Estado a la derecha */}
       <div className="flex items-center justify-between gap-2 w-full">
-        <span className="font-mono text-[10.5px] font-normal text-ink-m tracking-tight shrink-0 select-all">
+        <span className="font-mono text-[12px] font-normal text-ink-m tracking-tight shrink-0 select-all">
           {order.num}
         </span>
 
@@ -150,7 +150,7 @@ export function OrderSlot({
 
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium',
+              'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[12px] font-medium',
               status.badge,
             )}
           >
@@ -170,7 +170,7 @@ export function OrderSlot({
         {order.detail && (
           <div
             title={order.detail}
-            className="truncate text-[11px] text-ink-s leading-tight"
+            className="truncate text-[12px] text-ink-s leading-tight"
           >
             {order.detail}
           </div>
@@ -179,7 +179,7 @@ export function OrderSlot({
         {order.note && (
           <div
             title={`Nota: ${order.note}`}
-            className="flex items-center gap-1 text-[10.5px] font-medium text-warn truncate bg-warn-bg/60 px-1.5 py-0.5 rounded border border-warn-b/40"
+            className="flex items-center gap-1 text-[12px] font-medium text-warn truncate bg-warn-bg/60 px-1.5 py-0.5 rounded border border-warn-b/40"
           >
             <AlertTriangle className="h-3 w-3 shrink-0" />
             <span className="truncate">{order.note}</span>

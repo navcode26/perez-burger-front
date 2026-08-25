@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme inline {
-  --font-sans: 'Inter', sans-serif;
+  --font-sans: var(--font-inter), 'Inter', sans-serif;
 
   --color-background: var(--cream);
   --color-foreground: var(--text);
@@ -96,6 +96,41 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--border-s);
   border-radius: 3px;
+}
+
+/* Pedidos — vista columnas: scroll horizontal del wrapper externo sin scrollbar visible */
+.board-columns-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.board-columns-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Pedidos — vista columnas: scroll vertical por columna, scrollbar sutil solo en hover */
+.board-column-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.board-column-scroll:hover {
+  scrollbar-color: #c0bfb5 #e0dbd0;
+}
+.board-column-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.board-column-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 4px;
+}
+.board-column-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 4px;
+}
+.board-column-scroll:hover::-webkit-scrollbar-track {
+  background: #e0dbd0;
+}
+.board-column-scroll:hover::-webkit-scrollbar-thumb {
+  background: #c0bfb5;
 }
 
 /* ==========================================================================

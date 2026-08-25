@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { Search, Plus } from 'lucide-react'
+import { useState, useMemo, useEffect } from 'react'
+import { Search, Plus, Columns3, LayoutList } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { type BoardOrder, type OrderStatus, type WindowAvailabilityStatus } from '@/lib/data'
 import { OrderSlot } from '@/components/order-slot'
@@ -44,6 +44,9 @@ const headerStyles: Record<
   },
 }
 
+const VIEW_MODE_KEY = 'pedidos_view_mode'
+type ViewMode = 'columns' | 'list'
+
 const legend: { status?: OrderStatus; label: string; color: string }[] = [
   { label: 'Todos', color: 'transparent' },
   { status: 'pend', label: 'Pendientes', color: 'var(--border-s)' },
@@ -65,6 +68,39 @@ export function BoardScreen() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filterStatus, setFilterStatus] = useState<OrderStatus | 'all'>('all')
   const [quickPrintOrder, setQuickPrintOrder] = useState<BoardOrder | null>(null)
+  const [viewMode, setViewModeState] = useState<ViewMode>('list')
+  const [isDesktop, setIsDesktop] = useState(true)
+
+  // Load persisted view mode preference on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(VIEW_MODE_KEY)
+      if (stored === 'columns' || stored === 'list') setViewModeState(stored)
+    } catch {
+      // localStorage unavailable — keep default
+    }
+  }, [])
+
+  // Below the tablet/mobile breakpoint (<1024px) the view is forced to list,
+  // regardless of the stored/selected preference
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 1024px)')
+    setIsDesktop(mql.matches)
+    const handleChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    mql.addEventListener('change', handleChange)
+    return () => mql.removeEventListener('change', handleChange)
+  }, [])
+
+  const effectiveViewMode: ViewMode = isDesktop ? viewMode : 'list'
+
+  const setViewMode = (mode: ViewMode) => {
+    setViewModeState(mode)
+    try {
+      localStorage.setItem(VIEW_MODE_KEY, mode)
+    } catch {
+      // localStorage unavailable — ignore
+    }
+  }
 
   const selected: BoardOrder | null =
     orders.find((o) => o.id === selectedId) ?? null
@@ -140,9 +176,14 @@ export function BoardScreen() {
 
   return (
     <div className="flex h-full gap-4">
-      <div className="min-w-0 flex-1 overflow-y-auto">
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-col',
+          effectiveViewMode === 'columns' ? 'overflow-x-visible overflow-y-hidden' : 'overflow-y-auto',
+        )}
+      >
         {/* Controls & Filters */}
-        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mb-4 flex shrink-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full sm:w-72 md:w-80 shrink-0">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-m" />
             <input
@@ -169,42 +210,160 @@ export function BoardScreen() {
             )}
           </div>
 
-          {/* Quick status filters */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {legend.map((l) => {
-              const isActive = (l.status ?? 'all') === filterStatus
-              const count = statusCounts[l.status ?? 'all']
-              return (
-                <button
-                  key={l.label}
-                  onClick={() => setFilterStatus(l.status ?? 'all')}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer',
-                    isActive
-                      ? 'border-brand bg-brand-light font-bold text-brand'
-                      : 'border-line bg-paper text-ink-s hover:bg-cream',
-                  )}
-                >
-                  {l.color !== 'transparent' && (
-                    <span
-                      className="h-[6px] w-[6px] rounded-full"
-                      style={{ background: l.color }}
-                    />
-                  )}
-                  {l.label}
-                  <span className="rounded-full bg-cream-d px-1.5 py-0.2 text-[10px] font-bold text-ink-s">
-                    {count}
-                  </span>
-                </button>
-              )
-            })}
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Quick status filters */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {legend.map((l) => {
+                const isActive = (l.status ?? 'all') === filterStatus
+                const count = statusCounts[l.status ?? 'all']
+                return (
+                  <button
+                    key={l.label}
+                    onClick={() => setFilterStatus(l.status ?? 'all')}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer',
+                      isActive
+                        ? 'border-brand bg-brand-light font-bold text-brand'
+                        : 'border-line bg-paper text-ink-s hover:bg-cream',
+                    )}
+                  >
+                    {l.color !== 'transparent' && (
+                      <span
+                        className="h-[6px] w-[6px] rounded-full"
+                        style={{ background: l.color }}
+                      />
+                    )}
+                    {l.label}
+                    <span className="rounded-full bg-cream-d px-1.5 py-0.2 text-[10px] font-bold text-ink-s">
+                      {count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* View mode toggle — only relevant on desktop; tablet/mobile is always list view */}
+            <div className="hidden shrink-0 overflow-hidden rounded-brand border border-[#e0dbd0] lg:flex">
+              <button
+                type="button"
+                aria-label="Vista en columnas"
+                aria-pressed={viewMode === 'columns'}
+                onClick={() => setViewMode('columns')}
+                className={cn(
+                  'flex h-7 w-8 items-center justify-center transition-colors cursor-pointer',
+                  viewMode === 'columns'
+                    ? 'bg-[#2c2c2a] text-white'
+                    : 'bg-white text-ink-m hover:bg-cream',
+                )}
+              >
+                <Columns3 className="h-3.5 w-3.5" strokeWidth={2} />
+              </button>
+              <button
+                type="button"
+                aria-label="Vista en lista"
+                aria-pressed={viewMode === 'list'}
+                onClick={() => setViewMode('list')}
+                className={cn(
+                  'flex h-7 w-8 items-center justify-center border-l border-[#e0dbd0] transition-colors cursor-pointer',
+                  viewMode === 'list'
+                    ? 'bg-[#2c2c2a] text-white'
+                    : 'bg-white text-ink-m hover:bg-cream',
+                )}
+              >
+                <LayoutList className="h-3.5 w-3.5" strokeWidth={2} />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Board blocks per time window */}
         {filteredBlocks.length === 0 ? (
-          <div className="rounded-[10px] border border-line bg-paper p-8 text-center text-[13px] text-ink-m">
+          <div className="shrink-0 rounded-[10px] border border-line bg-paper p-8 text-center text-[13px] text-ink-m">
             No hay ventanas horarias configuradas.
+          </div>
+        ) : effectiveViewMode === 'columns' ? (
+          <div className="board-columns-scroll flex w-full min-w-0 flex-1 flex-row flex-nowrap gap-2.5 overflow-x-auto overflow-y-hidden scroll-smooth pb-2">
+            {filteredBlocks.map((block) => {
+              const hStyle = headerStyles[block.status || 'disponible']
+              return (
+                <div
+                  key={block.time}
+                  className={cn(
+                    'flex h-full w-[260px] min-w-[260px] max-w-[260px] shrink-0 flex-col overflow-hidden rounded-[10px] border bg-paper shadow-sm transition-all',
+                    hStyle.cardBorder,
+                  )}
+                >
+                  <div
+                    className={cn(
+                      'flex w-full shrink-0 flex-col gap-2 overflow-hidden border-b px-3.5 py-2.5 transition-colors',
+                      hStyle.headerBg,
+                      hStyle.borderBottom,
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <span className="max-w-[55%] truncate whitespace-nowrap text-[14px] font-bold text-ink">
+                        {block.time} hs
+                      </span>
+                      <span
+                        className={cn(
+                          'max-w-[45%] shrink-0 truncate whitespace-nowrap rounded-[10px] border px-2 py-0.5 text-[10px] font-bold',
+                          hStyle.badge,
+                        )}
+                      >
+                        {block.label}
+                      </span>
+                    </div>
+                    <div className="flex w-full items-center gap-2">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream-d/80">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${block.fill}%`,
+                            background: block.fillColor,
+                          }}
+                        />
+                      </div>
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-medium text-ink-m">
+                        {block.burgersCount}/{block.capacity}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => handleFreeSlotClick(block.time)}
+                      className="inline-flex w-full items-center justify-center gap-1 overflow-hidden rounded-brand border border-line-s bg-paper px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-brand hover:border-brand hover:bg-brand-light cursor-pointer transition-colors shadow-2xs"
+                    >
+                      <Plus className="h-3 w-3 shrink-0" /> <span className="truncate">Pedido</span>
+                    </button>
+                  </div>
+
+                  <div className="board-column-scroll flex w-full min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto p-2.5">
+                    {block.filteredOrders.map((o) => (
+                      <div key={o.id} className="w-full box-border">
+                        <OrderSlot
+                          order={o}
+                          active={selectedId === o.id}
+                          onClick={() => setSelectedId(o.id)}
+                          onAdvance={(id, nextStatus) => updateOrderStatus(id, nextStatus)}
+                          onWhatsApp={handleWhatsApp}
+                          onPrint={(order) => setQuickPrintOrder(order)}
+                        />
+                      </div>
+                    ))}
+
+                    {block.filteredOrders.length === 0 && (
+                      <div className="flex flex-1 items-center justify-center py-3 text-center text-[12px] text-ink-m">
+                        {block.burgersCount >= block.capacity ? (
+                          <span className="font-semibold text-danger">
+                            Completo ({block.capacity}/{block.capacity})
+                          </span>
+                        ) : (
+                          <span className="italic">Sin pedidos</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
           </div>
         ) : (
           filteredBlocks.map((block) => {
@@ -213,19 +372,19 @@ export function BoardScreen() {
               <div
                 key={block.time}
                 className={cn(
-                  'mb-3 overflow-hidden rounded-[10px] border bg-paper shadow-sm transition-all',
+                  'mb-3 shrink-0 overflow-hidden rounded-[10px] border bg-paper shadow-sm transition-all',
                   hStyle.cardBorder,
                 )}
               >
                 <div
                   className={cn(
-                    'flex items-center justify-between gap-3 border-b px-3.5 py-2.5 transition-colors',
+                    'flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b px-3.5 py-2.5 transition-colors',
                     hStyle.headerBg,
                     hStyle.borderBottom,
                   )}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="min-w-[44px] text-[14px] font-bold text-ink">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="min-w-[44px] text-[14px] font-bold text-ink shrink-0">
                       {block.time} hs
                     </span>
                     <span
@@ -260,7 +419,7 @@ export function BoardScreen() {
                   </button>
                 </div>
 
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2.5 p-3 min-h-[60px] items-stretch">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-2.5 p-3 min-h-[60px] items-stretch">
                 {block.filteredOrders.map((o) => (
                   <OrderSlot
                     key={o.id}
@@ -274,7 +433,7 @@ export function BoardScreen() {
                 ))}
 
                 {block.filteredOrders.length === 0 && (
-                  <div className="col-span-full flex w-full items-center justify-center py-3 text-[11px] text-ink-m">
+                  <div className="col-span-full flex w-full items-center justify-center py-3 text-[12px] text-ink-m">
                     {block.burgersCount >= block.capacity ? (
                       <span className="font-semibold text-danger">
                         Horario completo ({block.capacity}/{block.capacity})

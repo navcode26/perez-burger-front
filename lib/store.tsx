@@ -14,9 +14,10 @@ import {
   type TimeWindow,
   type OrderStatus,
   type CartItem,
+  statusMeta,
 } from './data'
 
-export type Tab = 'dashboard' | 'pedido' | 'tablero' | 'horarios' | 'catalogo'
+export type Tab = 'estadisticas' | 'pedido' | 'pedidos' | 'horarios' | 'carta'
 
 export type Toast = {
   id: string
@@ -233,7 +234,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const cancelEditingOrder = () => {
     setEditingOrderId(null)
-    setActiveTab('tablero')
+    setActiveTab('pedidos')
   }
 
   // Initialize state with defaults identically on server and client to avoid SSR hydration mismatch
@@ -406,13 +407,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }
 
   const updateOrderStatus = (id: string, status?: OrderStatus) => {
+    const order = orders.find((o) => o.id === id)
+    if (!order) return
+    const next = status ?? nextStatusMap[order.status]
+
     setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== id) return o
-        const next = status ?? nextStatusMap[o.status]
-        return { ...o, status: next }
-      }),
+      prev.map((o) => (o.id === id ? { ...o, status: next } : o)),
     )
+    showToast(`Pedido ${order.num} → ${statusMeta[next].label}`, 'info')
   }
 
   const updateOrder = (id: string, updates: Partial<BoardOrder>) => {
