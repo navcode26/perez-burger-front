@@ -18,7 +18,7 @@ import { formatPrice, type CatalogProduct, type CategoryConfig } from '@/lib/dat
 import { useApp } from '@/lib/store'
 import { ImagePicker } from '@/components/image-picker'
 
-const fieldLabel = 'mb-1 block text-[10px] font-bold uppercase tracking-[0.06em] text-ink-m'
+const fieldLabel = 'mb-1 block text-[12px] font-bold uppercase tracking-[0.06em] text-ink-m'
 const input =
   'w-full rounded-brand border border-line bg-paper px-2.5 py-2 text-[13px] text-ink outline-none transition-colors focus:border-brand'
 const btnPrimary =
@@ -294,8 +294,8 @@ export function CatalogScreen() {
         {/* Header with Search & Category Manager Button */}
         <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
-            <h2 className="text-[16px] font-bold text-ink">Catálogo de Productos</h2>
-            <p className="text-[11px] text-ink-m">
+            <h2 className="text-[23px] font-bold text-ink">Catálogo de Productos</h2>
+            <p className="text-[12px] text-ink-m">
               Gestiona la disponibilidad, precios, categorías y fotos del menú en tiempo real.
             </p>
           </div>
@@ -403,8 +403,8 @@ export function CatalogScreen() {
             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-cream text-ink-m mb-2">
               <Search className="h-5 w-5" />
             </div>
-            <p className="text-[13px] font-bold text-ink">No se encontraron productos</p>
-            <p className="text-[11px] text-ink-m mt-0.5 mb-4">
+            <p className="text-[15px] font-bold text-ink">No se encontraron productos</p>
+            <p className="text-[12px] text-ink-m mt-0.5 mb-4">
               {search
                 ? 'Prueba modificando los términos de búsqueda o cambiando el filtro de categoría.'
                 : 'Empieza agregando tu primer producto al menú digital.'}
@@ -449,7 +449,7 @@ export function CatalogScreen() {
 
                   <div className="min-w-0 flex-1 overflow-hidden">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[12px] sm:text-[13px] font-bold text-ink truncate max-w-full">
+                      <span className="text-[14px] font-bold text-ink truncate max-w-full">
                         {p.name}
                       </span>
                       <span
@@ -473,8 +473,8 @@ export function CatalogScreen() {
                         </span>
                       )}
                     </div>
-                    <div className="mt-0.5 truncate text-[10px] sm:text-[11px] text-ink-m">{p.description}</div>
-                    <div className="mt-0.5 text-[11px] sm:text-[12px] font-bold text-ink-s">{formatPrice(p.price)}</div>
+                    <div className="mt-0.5 truncate text-[12px] text-ink-m">{p.description}</div>
+                    <div className="mt-0.5 text-[12px] font-bold text-ink-s">{formatPrice(p.price)}</div>
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
@@ -528,7 +528,7 @@ export function CatalogScreen() {
       {/* Backdrop with blur for background */}
       {panelMode && (
         <div
-          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[3px] transition-opacity animate-in fade-in duration-200"
+          className="fixed inset-x-0 top-20 bottom-0 z-40 bg-black/30 backdrop-blur-[3px] transition-opacity animate-in fade-in duration-200"
           onClick={closePanel}
           aria-label="Cerrar panel de catálogo"
         />
@@ -537,7 +537,7 @@ export function CatalogScreen() {
       {/* Right Side Panel */}
       <div
         className={cn(
-          'fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-[400px] sm:max-w-[440px] flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-200 ease-out',
+          'fixed top-20 bottom-0 right-0 z-50 flex w-full max-w-[400px] sm:max-w-[440px] flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-200 ease-out',
           panelMode ? 'translate-x-0' : 'translate-x-full pointer-events-none',
         )}
       >
@@ -561,10 +561,10 @@ export function CatalogScreen() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[14px] font-bold text-ink truncate">
+                  <h3 className="text-[15px] font-bold text-ink truncate">
                     {editingId ? 'Editar Producto' : 'Nuevo Producto'}
                   </h3>
-                  <p className="text-[10px] text-ink-m truncate">
+                  <p className="text-[12px] text-ink-m truncate">
                     {editingId
                       ? 'Modifica los datos y foto del producto'
                       : 'Agrega un nuevo ítem a la carta digital'}
@@ -584,7 +584,7 @@ export function CatalogScreen() {
             {/* Body */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
               {formError && (
-                <div className="rounded-brand border border-danger-b bg-danger-bg p-2.5 text-[11px] font-semibold text-danger">
+                <div className="rounded-brand border border-danger-b bg-danger-bg p-2.5 text-[12px] font-semibold text-danger">
                   {formError}
                 </div>
               )}
@@ -700,10 +700,10 @@ export function CatalogScreen() {
                       className="mt-0.5 h-4 w-4 rounded border-line text-brand accent-brand cursor-pointer"
                     />
                     <div>
-                      <span className="text-[11px] font-bold text-ink block flex items-center gap-1">
+                      <span className="text-[12px] font-bold text-ink block flex items-center gap-1">
                         <Flame className="h-3 w-3 text-brand" /> ¿Es hamburguesa? (Consume cupo de cocina)
                       </span>
-                      <span className="text-[10px] text-ink-m block mt-0.5 leading-tight">
+                      <span className="text-[12px] text-ink-m block mt-0.5 leading-tight">
                         Los pedidos con este producto consumirán cupo de producción y permitirán personalizar medallones y aclaraciones.
                       </span>
                     </div>
@@ -720,10 +720,10 @@ export function CatalogScreen() {
                       className="mt-0.5 h-4 w-4 rounded border-line text-brand accent-brand cursor-pointer"
                     />
                     <div>
-                      <span className="text-[11px] font-bold text-ink block">
+                      <span className="text-[12px] font-bold text-ink block">
                         Incluye elección de salsa / dip sin cargo
                       </span>
-                      <span className="text-[10px] text-ink-m block mt-0.5 leading-tight">
+                      <span className="text-[12px] text-ink-m block mt-0.5 leading-tight">
                         Al crear un pedido con este producto, el sistema solicitará seleccionar la salsa elegida por el cliente.
                       </span>
                     </div>
@@ -751,8 +751,8 @@ export function CatalogScreen() {
               <div className="flex items-center gap-2">
                 <Tags className="h-4 w-4 text-brand" />
                 <div>
-                  <h3 className="text-[14px] font-bold text-ink">Gestión de Categorías</h3>
-                  <p className="text-[10px] text-ink-m">{categories.length} categorías configuradas</p>
+                  <h3 className="text-[15px] font-bold text-ink">Gestión de Categorías</h3>
+                  <p className="text-[12px] text-ink-m">{categories.length} categorías configuradas</p>
                 </div>
               </div>
               <button
@@ -769,7 +769,7 @@ export function CatalogScreen() {
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {/* Category List */}
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-ink-m mb-2">
+                <div className="text-[12px] font-bold uppercase tracking-wider text-ink-m mb-2">
                   Categorías actuales
                 </div>
                 <div className="space-y-1.5">
@@ -804,7 +804,7 @@ export function CatalogScreen() {
                             {c.name}
                           </span>
 
-                          <div className="flex items-center gap-1 text-[10px] text-ink-m truncate">
+                          <div className="flex items-center gap-1 text-[12px] text-ink-m truncate">
                             <span className="truncate">· {count} prod.</span>
                           </div>
                         </div>
@@ -834,7 +834,7 @@ export function CatalogScreen() {
               {/* Add / Edit Category Form */}
               <div className="rounded-brand border border-line bg-cream p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-ink">
+                  <span className="inline-flex items-center gap-1 text-[13px] font-bold text-ink">
                     {editingCatId ? (
                       <>
                         <Pencil className="h-3 w-3 text-brand" /> Modificar Categoría
@@ -856,7 +856,7 @@ export function CatalogScreen() {
                 </div>
 
                 {catError && (
-                  <div className="mb-2 rounded bg-danger-bg border border-danger-b p-2 text-[10px] font-bold text-danger">
+                  <div className="mb-2 rounded bg-danger-bg border border-danger-b p-2 text-[12px] font-bold text-danger">
                     {catError}
                   </div>
                 )}
@@ -915,7 +915,7 @@ export function CatalogScreen() {
                         onChange={(e) => setCatIsDip(e.target.checked)}
                         className="h-3.5 w-3.5 rounded border-line text-brand accent-brand cursor-pointer"
                       />
-                      <label htmlFor="catIsDip" className="text-[11px] font-medium text-ink cursor-pointer select-none">
+                      <label htmlFor="catIsDip" className="text-[12px] font-medium text-ink cursor-pointer select-none">
                         Es categoría de <strong>Dips / Salsas</strong> (para selección gratuita en combos)
                       </label>
                     </div>

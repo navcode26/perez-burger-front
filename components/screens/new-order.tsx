@@ -1,17 +1,7 @@
 'use client'
 
 import { useMemo, useState, useEffect } from 'react'
-import {
-  Minus,
-  Plus,
-  Phone,
-  AlertTriangle,
-  ArrowLeft,
-  Pencil,
-  X,
-  Check,
-  UtensilsCrossed,
-} from 'lucide-react'
+import { Minus, Plus, X, UtensilsCrossed } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   formatPrice,
@@ -23,62 +13,8 @@ import { ProductCard } from '@/components/product-card'
 import { Cart } from '@/components/cart'
 import { useApp } from '@/lib/store'
 
-const sectionLabel = 'mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-[#D41C24]'
-const fieldLabel = 'mb-1 block text-[10px] font-bold uppercase tracking-[0.06em] text-ink-m'
-const input =
-  'w-full rounded-brand border border-line bg-white px-2.5 py-1.5 text-[13px] text-ink outline-none transition-colors focus:border-[#D41C24] focus:ring-1 focus:ring-[#D41C24]'
 const qtyBtn =
   'flex h-[22px] w-[22px] items-center justify-center rounded-[5px] border border-line-s bg-white text-ink transition-colors hover:border-[#D41C24] hover:text-[#D41C24] cursor-pointer'
-
-function getTrafficLightState(burgersCount: number, capacity: number) {
-  const cap = capacity || 20
-  const ratio = burgersCount / cap
-  const avail = Math.max(0, cap - burgersCount)
-  const fillPercent = Math.min(100, Math.round(ratio * 100))
-
-  if (avail <= 0 || ratio >= 1) {
-    return {
-      status: 'llena' as const,
-      label: 'Lleno',
-      stripBg: 'bg-danger',
-      barColor: '#dc2626',
-      badgeBg: 'bg-danger-bg text-danger border-danger-b',
-      isFull: true,
-      fillPercent: 100,
-    }
-  }
-  if (ratio >= 0.75) {
-    return {
-      status: 'casi-llena' as const,
-      label: 'Casi lleno',
-      stripBg: 'bg-orange-500',
-      barColor: '#f97316',
-      badgeBg: 'bg-orange-500/10 text-orange-600 border-orange-500/30',
-      isFull: false,
-      fillPercent,
-    }
-  }
-  if (ratio >= 0.4) {
-    return {
-      status: 'moderado' as const,
-      label: 'Moderado',
-      stripBg: 'bg-warn',
-      barColor: '#ca8a04',
-      badgeBg: 'bg-warn-bg text-warn border-warn-b',
-      isFull: false,
-      fillPercent,
-    }
-  }
-  return {
-    status: 'disponible' as const,
-    label: 'Disponible',
-    stripBg: 'bg-ok',
-    barColor: '#16a34a',
-    badgeBg: 'bg-ok-bg text-ok border-ok-b',
-    isFull: false,
-    fillPercent,
-  }
-}
 
 export function NewOrderScreen() {
   const {
@@ -107,6 +43,9 @@ export function NewOrderScreen() {
 
   // Dip selection modal state for products that include a free dip (e.g. Boniatos + dip)
   const [selectedProductForDip, setSelectedProductForDip] = useState<CatalogProduct | null>(null)
+
+  // Active category tab in the catalog
+  const [activeCatId, setActiveCatId] = useState<string | null>(null)
 
   // Order being edited (if in edit mode)
   const orderToEdit = useMemo(
@@ -190,6 +129,27 @@ export function NewOrderScreen() {
       return dipKeys.has(pCat)
     })
   }, [products, categories])
+
+  // Categories that have at least one active product, with their products pre-filtered
+  const catsWithProducts = useMemo(() => {
+    return categories
+      .map((cat) => {
+        const catNameLower = (cat.name || '').trim().toLowerCase()
+        const catIdLower = (cat.id || '').trim().toLowerCase()
+        const catProducts = products.filter((p) => {
+          if (!p.active) return false
+          const pCat = (p.category || '').trim().toLowerCase()
+          return pCat === catNameLower || pCat === catIdLower
+        })
+        return { cat, catNameLower, catProducts }
+      })
+      .filter((c) => c.catProducts.length > 0)
+  }, [categories, products])
+
+  const activeCategoryData = useMemo(() => {
+    if (catsWithProducts.length === 0) return null
+    return catsWithProducts.find((c) => c.cat.id === activeCatId) ?? catsWithProducts[0]
+  }, [catsWithProducts, activeCatId])
 
   // Count burgers currently in cart
   const cartBurgerCount = useMemo(() => {
@@ -378,6 +338,16 @@ export function NewOrderScreen() {
     setItems((prev) => prev.filter((i) => i.id !== id))
   }
 
+  const handleClienteChange = (v: string) => {
+    setCliente(v)
+    if (validationError) setValidationError(null)
+  }
+
+  const handleSelectTime = (time: string) => {
+    setSelectedTime(time)
+    setValidationError(null)
+  }
+
   const total = useMemo(() => items.reduce((sum, i) => sum + i.price * i.qty, 0), [items])
   const count = useMemo(() => items.reduce((sum, i) => sum + i.qty, 0), [items])
 
@@ -440,7 +410,7 @@ export function NewOrderScreen() {
 
       showToast(`Pedido ${orderToEdit.num} actualizado correctamente`, 'success')
       setEditingOrderId(null)
-      setActiveTab('tablero')
+      setActiveTab('pedidos')
     } else {
       // Create new order
       createOrder({
@@ -452,207 +422,50 @@ export function NewOrderScreen() {
       })
 
       reset()
-      setActiveTab('tablero')
+      setActiveTab('pedidos')
     }
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_320px]">
-      <div className="space-y-3.5">
-        {/* Banner if in Edit Mode */}
-        {editingOrderId && orderToEdit && (
-          <div className="flex items-center justify-between rounded-brand border-2 border-brand bg-brand-light/60 p-3 shadow-xs animate-in fade-in duration-150">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white">
-                <Pencil className="h-4 w-4" />
-              </div>
-              <div>
-                <div className="text-[13px] font-bold text-brand">
-                  Editando Pedido {orderToEdit.num}
-                </div>
-                <div className="text-[11px] text-ink-s">
-                  Modifica los productos o datos y presiona &quot;Guardar cambios&quot;.
-                </div>
-              </div>
-            </div>
-
-            <button
-              onClick={cancelEditingOrder}
-              className="inline-flex items-center gap-1 rounded-brand border border-brand/40 bg-paper px-2.5 py-1 text-[11px] font-bold text-ink hover:bg-cream cursor-pointer"
-            >
-              <ArrowLeft className="h-3 w-3" /> Cancelar
-            </button>
-          </div>
-        )}
-
-        {/* Validation error alert */}
-        {validationError && (
-          <div className="flex items-center gap-2 rounded-brand border border-danger-b bg-danger-bg p-2.5 text-[12px] font-semibold text-danger">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{validationError}</span>
-          </div>
-        )}
-
-        {/* Datos del cliente */}
-        <div className="rounded-[10px] border border-line bg-white p-3.5 shadow-2xs">
-          <div className={sectionLabel}>Datos del cliente</div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div>
-              <label className={fieldLabel} htmlFor="cliente">
-                Nombre y Apellido <span className="text-danger">*</span>
-              </label>
-              <input
-                id="cliente"
-                className={input}
-                placeholder="Ej. Martín García"
-                value={cliente}
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                suppressHydrationWarning
-                onChange={(e) => {
-                  setCliente(e.target.value)
-                  if (validationError) setValidationError(null)
-                }}
-              />
-            </div>
-            <div>
-              <label className={fieldLabel} htmlFor="telefono">
-                <span className="flex items-center gap-1">
-                  WhatsApp / Tel.
-                </span>
-              </label>
-              <input
-                id="telefono"
-                type="tel"
-                className={input}
-                placeholder="Ej. +54911..."
-                value={telefono}
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                suppressHydrationWarning
-                onChange={(e) => setTelefono(e.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Ventana de retiro & Capacidad en Vivo */}
-        <div className="rounded-[10px] border border-line bg-white p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <div className={sectionLabel}>Horario de retiro</div>
-            <span className="text-[10px] font-semibold text-ink-m">
-              Burgers en carrito: <strong className="text-[#D41C24]">{cartBurgerCount}</strong> / {effectiveAvailableBurgers} disp.
-            </span>
-          </div>
-
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2">
-            {windows
-              .filter((w) => w.active !== false || (editingOrderId && selectedTime === (w.time || w.start)))
-              .map((w) => {
-                const windowTime = w.time || w.start || ''
-                const selected = selectedTime === windowTime
-                const otherOrders = orders.filter((o) => o.time === windowTime && o.id !== editingOrderId)
-                const burgersCount = otherOrders.reduce((s, o) => s + (o.burgerCount ?? 1), 0)
-                const avail = Math.max(0, w.capacity - burgersCount)
-                const state = getTrafficLightState(burgersCount, w.capacity)
-
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    disabled={state.isFull && !selected}
-                    onClick={() => {
-                      setSelectedTime(windowTime)
-                      setValidationError(null)
-                    }}
-                    className={cn(
-                      'group relative flex flex-col justify-between overflow-hidden rounded-brand border p-2 pl-3 text-left transition-all select-none cursor-pointer',
-                      state.isFull && !selected
-                        ? 'opacity-45 cursor-not-allowed bg-cream-d/20 border-line'
-                        : selected
-                          ? 'border-[#FF2A36]/60 bg-white ring-2 ring-[#FF2A36]/20 shadow-xs'
-                          : 'border-line bg-cream hover:border-[#FF2A36]/40 hover:bg-white shadow-2xs',
-                    )}
-                  >
-                    {/* Franja vertical izquierda: indicador secundario de estado */}
-                    <div
-                      className={cn(
-                        'absolute inset-y-0 left-0 w-1.5 transition-colors',
-                        state.stripBg,
-                      )}
-                    />
-
-                    {/* Fila Superior: Horario a la izquierda, Cantidad a la derecha */}
-                    <div className="flex items-center justify-between gap-2">
-                      <span
+    <div className="flex h-full min-h-0 flex-col gap-3 lg:flex-row lg:overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-hidden">
+        {/* Catálogo con tabs por categoría */}
+        <div className="flex min-h-0 flex-1 flex-col rounded-[10px] border border-line bg-white p-3.5 shadow-2xs">
+          {activeCategoryData && (
+            <>
+              <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 overflow-x-auto">
+                  {catsWithProducts.map(({ cat }) => {
+                    const isActiveTab = activeCategoryData.cat.id === cat.id
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setActiveCatId(cat.id)}
                         className={cn(
-                          'text-[13px] font-bold text-ink leading-tight',
-                          state.isFull && !selected && 'text-ink-m line-through',
+                          'shrink-0 rounded-brand px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.04em] transition-colors cursor-pointer',
+                          isActiveTab
+                            ? 'bg-[#D41C24] text-white shadow-xs'
+                            : 'bg-cream text-ink-s hover:bg-cream-d hover:text-ink',
                         )}
                       >
-                        {windowTime} hs
-                      </span>
-
-                      <span className="text-[11px] font-bold text-ink-s">
-                        {state.isFull && !selected ? (
-                          <span className="text-danger font-bold">0 disp.</span>
-                        ) : (
-                          <span>{avail} <span className="text-[9px] font-medium text-ink-m">disp.</span></span>
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Barra de progreso debajo */}
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-cream-d">
-                      <div
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{
-                          width: `${state.fillPercent}%`,
-                          backgroundColor: state.barColor,
-                        }}
-                      />
-                    </div>
-                  </button>
-                )
-              })}
-          </div>
-
-          {isBurgerLimitReached && (
-            <div className="mt-2 flex items-center gap-1.5 rounded bg-warn-bg px-2.5 py-1 text-[11px] font-bold text-warn border border-warn-b">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              <span>Cupo máximo alcanzado ({effectiveAvailableBurgers} hamburguesas para las {selectedTime}).</span>
-            </div>
-          )}
-        </div>
-
-        {/* Categorías Dinámicas del Catálogo */}
-        {categories.map((cat) => {
-          const catNameLower = (cat.name || '').trim().toLowerCase()
-          const catIdLower = (cat.id || '').trim().toLowerCase()
-
-          const catProducts = products.filter((p) => {
-            if (!p.active) return false
-            const pCat = (p.category || '').trim().toLowerCase()
-            return pCat === catNameLower || pCat === catIdLower
-          })
-          if (catProducts.length === 0) return null
-
-          const hasBurgers = catProducts.some((p) => p.isBurger)
-
-          return (
-            <div key={cat.id} className="rounded-[10px] border border-line bg-white p-3.5 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <div className={sectionLabel}>{cat.name}</div>
-                {hasBurgers && (
-                  <span className="text-[10px] text-ink-m">
+                        {cat.name}
+                      </button>
+                    )
+                  })}
+                </div>
+                {activeCategoryData.catProducts.some((p) => p.isBurger) && (
+                  <span className="hidden shrink-0 text-[12px] text-ink-m sm:inline">
                     Click en la card para configurar medallones y comentarios
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
-                {catProducts.map((prod) => {
+
+              <div className="grid flex-1 min-h-0 grid-cols-[repeat(auto-fill,minmax(160px,1fr))] content-start gap-3 overflow-y-auto pb-1">
+                {activeCategoryData.catProducts.map((prod) => {
+                  const cat = activeCategoryData.cat
+                  const catNameLower = activeCategoryData.catNameLower
+
                   if (prod.isBurger) {
                     return (
                       <ProductCard
@@ -703,98 +516,110 @@ export function NewOrderScreen() {
                         }
                       }}
                       className={cn(
-                        'flex flex-col justify-between rounded-brand border p-2.5 text-left transition-all cursor-pointer select-none active:scale-[0.98]',
+                        'flex w-full flex-col overflow-hidden rounded-brand border text-left transition-all cursor-pointer select-none active:scale-[0.98]',
                         selected
                           ? 'border-[#D41C24] bg-[#fceaea]/50 shadow-xs ring-1 ring-[#D41C24]/30'
                           : 'border-line bg-cream hover:border-[#D41C24]/40 hover:bg-white shadow-2xs',
                       )}
                     >
-                      <div>
-                        <div className="flex items-start gap-2.5">
-                          <div className="relative flex h-10 w-10 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-lg border border-line bg-white overflow-hidden shadow-2xs">
-                            <img
-                              src={prod.image || '/images/products/placeholder-food.jpg'}
-                              alt={prod.name}
-                              onError={(e) => {
-                                ; (e.target as HTMLImageElement).src = '/images/products/placeholder-food.jpg'
-                              }}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className={cn('text-[12px] font-bold text-ink truncate', selected && 'text-[#D41C24]')}>
-                                {prod.name}
-                              </span>
-                              {prod.includesDip && (
-                                <span className="inline-flex items-center gap-0.5 rounded bg-warn-bg px-1.5 py-0.2 text-[8px] font-bold text-warn border border-warn-b shrink-0">
-                                  <UtensilsCrossed className="h-2 w-2" /> Dip incluido
-                                </span>
-                              )}
-                            </div>
-                            {prod.description && prod.description !== '—' && (
-                              <div className="truncate text-[10px] text-ink-m">{prod.description}</div>
-                            )}
-                            <div className="mt-0.5 text-[12px] font-extrabold text-[#D41C24]">{formatPrice(prod.price)}</div>
-                          </div>
-                        </div>
+                      <div className="relative aspect-square w-full flex-shrink-0 overflow-hidden bg-white">
+                        <img
+                          src={prod.image || '/images/products/placeholder-food.jpg'}
+                          alt={prod.name}
+                          onError={(e) => {
+                            ; (e.target as HTMLImageElement).src = '/images/products/placeholder-food.jpg'
+                          }}
+                          className="h-full w-full object-cover"
+                        />
                       </div>
 
-                      {selected ? (
-                        <div
-                          className="mt-2 flex items-center justify-center gap-1.5 border-t border-line/60 pt-1.5"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            aria-label={`Restar ${prod.name}`}
-                            className={cn(qtyBtn, 'border-[#D41C24]/30 bg-white text-[#D41C24] hover:border-[#D41C24]')}
-                            onClick={() => changeQty(id, prod.name, prod.price, -1)}
-                          >
-                            <Minus className="h-2.5 w-2.5" />
-                          </button>
-                          <span className="min-w-[16px] text-center text-[12px] font-bold text-[#D41C24]">
-                            {totalInCart}
+                      <div className="flex flex-1 flex-col p-2.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className={cn('text-[14px] font-bold text-black leading-snug', selected && 'text-[#D41C24]')}>
+                            {prod.name}
                           </span>
-                          <button
-                            type="button"
-                            aria-label={`Sumar ${prod.name}`}
-                            className={cn(qtyBtn, 'border-[#D41C24]/30 bg-white text-[#D41C24] hover:border-[#D41C24]')}
-                            onClick={() => changeQty(id, prod.name, prod.price, 1)}
-                          >
-                            <Plus className="h-2.5 w-2.5" />
-                          </button>
+                          {prod.includesDip && (
+                            <span className="inline-flex items-center gap-0.5 rounded bg-warn-bg px-1.5 py-0.2 text-[8px] font-bold text-warn border border-warn-b shrink-0">
+                              <UtensilsCrossed className="h-2 w-2" /> Dip incluido
+                            </span>
+                          )}
                         </div>
-                      ) : null}
+                        {prod.description && prod.description !== '—' && (
+                          <div className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-black">{prod.description}</div>
+                        )}
+                        <div className="mt-1 text-[12px] font-extrabold text-[#D41C24]">{formatPrice(prod.price)}</div>
+
+                        {selected ? (
+                          <div
+                            className="mt-2 flex items-center justify-center gap-1.5 border-t border-line/60 pt-1.5"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              aria-label={`Restar ${prod.name}`}
+                              className={cn(qtyBtn, 'border-[#D41C24]/30 bg-white text-[#D41C24] hover:border-[#D41C24]')}
+                              onClick={() => changeQty(id, prod.name, prod.price, -1)}
+                            >
+                              <Minus className="h-2.5 w-2.5" />
+                            </button>
+                            <span className="min-w-[16px] text-center text-[12px] font-bold text-[#D41C24]">
+                              {totalInCart}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Sumar ${prod.name}`}
+                              className={cn(qtyBtn, 'border-[#D41C24]/30 bg-white text-[#D41C24] hover:border-[#D41C24]')}
+                              onClick={() => changeQty(id, prod.name, prod.price, 1)}
+                            >
+                              <Plus className="h-2.5 w-2.5" />
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
                   )
                 })}
               </div>
-            </div>
-          )
-        })}
+            </>
+          )}
+        </div>
       </div>
 
       {/* Cart sidebar */}
-      <Cart
-        items={items}
-        total={total}
-        count={count}
-        burgerCount={cartBurgerCount}
-        selectedTime={selectedTime}
-        note={note}
-        onNote={setNote}
-        onRemove={removeItem}
-        onQtyChange={adjustCartItemQty}
-        onConfirm={handleConfirmOrSave}
-        onCancel={reset}
-        confirmText={
-          editingOrderId && orderToEdit
-            ? `Guardar cambios (${orderToEdit.num})`
-            : 'Confirmar pedido'
-        }
-        cancelText={editingOrderId ? 'Descartar cambios' : 'Vaciar pedido'}
-      />
+      <div className="lg:w-[420px] lg:shrink-0 lg:min-h-0">
+        <Cart
+          editingOrderNum={orderToEdit?.num ?? null}
+          onCancelEdit={cancelEditingOrder}
+          validationError={validationError}
+          cliente={cliente}
+          telefono={telefono}
+          onClienteChange={handleClienteChange}
+          onTelefonoChange={setTelefono}
+          windows={windows}
+          orders={orders}
+          editingOrderId={editingOrderId}
+          selectedTime={selectedTime}
+          onSelectTime={handleSelectTime}
+          cartBurgerCount={cartBurgerCount}
+          effectiveAvailableBurgers={effectiveAvailableBurgers}
+          isBurgerLimitReached={isBurgerLimitReached}
+          items={items}
+          total={total}
+          count={count}
+          note={note}
+          onNote={setNote}
+          onRemove={removeItem}
+          onQtyChange={adjustCartItemQty}
+          onConfirm={handleConfirmOrSave}
+          onCancel={reset}
+          confirmText={
+            editingOrderId && orderToEdit
+              ? `Guardar cambios (${orderToEdit.num})`
+              : 'Confirmar pedido'
+          }
+          cancelText={editingOrderId ? 'Descartar cambios' : 'Vaciar pedido'}
+        />
+      </div>
 
       {/* Free Included Dip Selection Modal */}
       {selectedProductForDip && (
@@ -808,10 +633,10 @@ export function NewOrderScreen() {
             <div className="flex items-center justify-between border-b border-line bg-cream px-4 py-3">
               <div className="flex items-center gap-2 min-w-0">
                 <div className="min-w-0">
-                  <div className="text-[13px] font-bold text-ink truncate">
+                  <div className="text-[15px] font-bold text-ink truncate">
                     {selectedProductForDip.name}
                   </div>
-                  <div className="text-[10px] text-ink-m font-semibold">
+                  <div className="text-[12px] text-ink-m font-semibold">
                     {formatPrice(selectedProductForDip.price)} · Dip incluido sin cargo
                   </div>
                 </div>
@@ -843,7 +668,7 @@ export function NewOrderScreen() {
                       type="button"
                       onClick={() => {
                         setSelectedProductForDip(null)
-                        setActiveTab('catalogo')
+                        setActiveTab('carta')
                       }}
                       className="inline-flex items-center gap-1 rounded-brand border border-line-s bg-paper px-2.5 py-1.5 text-[11px] font-semibold text-ink hover:bg-cream-d cursor-pointer transition-colors"
                     >
@@ -889,7 +714,7 @@ export function NewOrderScreen() {
                 className="w-full flex items-center justify-between rounded-brand border border-line-s bg-paper p-2.5 text-left transition-all hover:bg-cream text-ink-s cursor-pointer"
               >
                 <span className="text-[12px] font-medium text-ink-s">Sin dip / salsa</span>
-                <span className="text-[10px] text-ink-m">Opcional</span>
+                <span className="text-[12px] text-ink-m">Opcional</span>
               </button>
             </div>
 

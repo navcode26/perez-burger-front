@@ -49,7 +49,7 @@ export function OrderEditModal({ order, onClose }: Props) {
     onClose()
   }
 
-  const fieldLabel = 'mb-1 block text-[10px] font-bold uppercase tracking-[0.06em] text-ink-m'
+  const fieldLabel = 'mb-1 block text-[12px] font-bold uppercase tracking-[0.06em] text-ink-m'
   const input =
     'w-full rounded-brand border border-line bg-paper px-2.5 py-2 text-[13px] text-ink outline-none transition-colors focus:border-brand'
 
@@ -63,7 +63,7 @@ export function OrderEditModal({ order, onClose }: Props) {
       <div className="w-full max-w-md rounded-[10px] border border-line bg-paper shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between border-b border-line bg-cream px-4 py-3">
           <div className="flex items-center gap-2">
-            <span className="text-[14px] font-bold text-ink">
+            <span className="text-[15px] font-bold text-ink">
               Editar Pedido {order.num}
             </span>
           </div>
@@ -164,7 +164,7 @@ export function OrderEditModal({ order, onClose }: Props) {
 
           <div className="rounded-brand border border-line bg-cream p-3 text-[12px]">
             <div className="flex items-center justify-between mb-1.5">
-              <div className="font-bold text-ink-s text-[11px] uppercase tracking-wider">
+              <div className="font-bold text-ink-s text-[12px] uppercase tracking-wider">
                 Resumen de ítems:
               </div>
               <button

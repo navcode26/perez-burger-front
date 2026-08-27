@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { type WindowConfig } from '@/lib/data'
 import { useApp } from '@/lib/store'
 
-const fieldLabel = 'mb-1 block text-[10px] font-bold uppercase tracking-[0.06em] text-ink-m'
+const fieldLabel = 'mb-1 block text-[12px] font-bold uppercase tracking-[0.06em] text-ink-m'
 const input =
   'w-full rounded-brand border border-line bg-paper px-2.5 py-2 text-[13px] text-ink outline-none transition-colors focus:border-brand'
 const btnPrimary =
@@ -166,8 +166,8 @@ export function WindowsScreen() {
       <div className="min-w-0 flex-1 overflow-y-auto pr-1">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-[16px] font-bold text-ink">Configuración de Horarios</h2>
-            <p className="text-[11px] text-ink-m">
+            <h2 className="text-[23px] font-bold text-ink">Configuración de Horarios</h2>
+            <p className="text-[12px] text-ink-m">
               Define los horarios de despacho y el límite máximo de hamburguesas por turno.
             </p>
           </div>
@@ -189,15 +189,15 @@ export function WindowsScreen() {
                 <div className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-md bg-brand/10 text-brand border border-brand/20 shrink-0">
                   <Clock className="h-3.5 w-3.5" />
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-ink-m truncate">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-ink-m truncate">
                   Rango de despacho
                 </span>
               </div>
               <div>
-                <div className="text-[13px] sm:text-[15px] font-black text-ink leading-tight truncate">
-                  <span className="text-brand">{firstDispatch}</span> – <span className="text-brand">{lastDispatch}</span> <span className="text-[11px] font-bold">hs</span>
+                <div className="text-[21px] font-black text-ink leading-tight truncate">
+                  <span className="text-brand">{firstDispatch}</span> – <span className="text-brand">{lastDispatch}</span> <span className="text-[12px] font-bold">hs</span>
                 </div>
-                <p className="text-[9px] sm:text-[10px] text-ink-m truncate mt-0.5">
+                <p className="text-[12px] text-ink-m truncate mt-0.5">
                   {activeWindows.length} {activeWindows.length === 1 ? 'turno activo' : 'turnos activos'}
                 </p>
               </div>
@@ -209,15 +209,15 @@ export function WindowsScreen() {
                 <div className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-md bg-info/10 text-info border border-info/20 shrink-0">
                   <Users className="h-3.5 w-3.5" />
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-ink-m truncate">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-ink-m truncate">
                   Capacidad diaria
                 </span>
               </div>
               <div>
-                <div className="text-[13px] sm:text-[15px] font-black text-ink leading-tight truncate">
-                  {totalCapacity} <span className="text-[11px] font-bold text-ink-s">burgers</span>
+                <div className="text-[21px] font-black text-ink leading-tight truncate">
+                  {totalCapacity} <span className="text-[12px] font-bold text-ink-s">burgers</span>
                 </div>
-                <p className="text-[9px] sm:text-[10px] text-ink-m truncate mt-0.5">
+                <p className="text-[12px] text-ink-m truncate mt-0.5">
                   Límite de producción
                 </p>
               </div>
@@ -229,15 +229,15 @@ export function WindowsScreen() {
                 <div className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-md bg-ok/10 text-ok border border-ok/20 shrink-0">
                   <Clock className="h-3.5 w-3.5" />
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-ink-m truncate">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-ink-m truncate">
                   Pedidos hoy
                 </span>
               </div>
               <div>
-                <div className="text-[13px] sm:text-[15px] font-black text-ink leading-tight truncate">
-                  {orders.length} <span className="text-[11px] font-bold text-ink-s">{orders.length === 1 ? 'pedido' : 'pedidos'}</span>
+                <div className="text-[21px] font-black text-ink leading-tight truncate">
+                  {orders.length} <span className="text-[12px] font-bold text-ink-s">{orders.length === 1 ? 'pedido' : 'pedidos'}</span>
                 </div>
-                <p className="text-[9px] sm:text-[10px] text-ink-m truncate mt-0.5">
+                <p className="text-[12px] text-ink-m truncate mt-0.5">
                   {orders.reduce((sum, o) => sum + (o.burgerCount ?? 1), 0)} burgers pedidas
                 </p>
               </div>
@@ -254,8 +254,8 @@ export function WindowsScreen() {
         {windows.length === 0 ? (
           <div className="rounded-brand border border-dashed border-line p-8 text-center bg-paper">
             <Clock className="mx-auto h-8 w-8 text-ink-m mb-2" />
-            <p className="text-[13px] font-bold text-ink">No hay horarios configurados</p>
-            <p className="text-[11px] text-ink-m mb-4">
+            <p className="text-[15px] font-bold text-ink">No hay horarios configurados</p>
+            <p className="text-[12px] text-ink-m mb-4">
               Crea horarios de despacho para comenzar a recibir pedidos organizados por turnos.
             </p>
             <button className={btnPrimary} onClick={openCreateWindow}>
@@ -302,18 +302,18 @@ export function WindowsScreen() {
                         <Clock className="h-4 w-4" />
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                        <span className="text-[13px] sm:text-[14px] font-bold text-ink leading-tight shrink-0 mr-0.5">
+                        <span className="text-[15px] font-bold text-ink leading-tight shrink-0 mr-0.5">
                           {windowTime} hs
                         </span>
                         <span
                           className={cn(
-                            'rounded-full border px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold shrink-0',
+                            'rounded-full border px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-[12px] font-bold shrink-0',
                             isActive ? state.badgeBg : 'bg-cream text-ink-m border-line',
                           )}
                         >
                           {isActive ? state.label : 'Desactivado'}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-line bg-cream/70 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-ink-m shrink-0">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-line bg-cream/70 px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-[12px] font-semibold text-ink-m shrink-0">
                           <Users className="h-3 w-3 text-ink-m" />
                           {windowOrders.length} {windowOrders.length === 1 ? 'pedido' : 'pedidos'}
                         </span>
@@ -371,10 +371,10 @@ export function WindowsScreen() {
 
                   {/* Middle: Progress / Occupation */}
                   <div className="mt-3.5 pt-3 border-t border-line/60">
-                    <div className="flex items-center justify-between text-[11px] mb-1.5">
+                    <div className="flex items-center justify-between text-[12px] mb-1.5">
                       <span className="text-ink-s font-medium">Ocupación actual</span>
                       <span className="font-bold text-ink">
-                        {burgersCount} / {w.capacity} <span className="text-[10px] text-ink-m font-normal">burgers</span>
+                        {burgersCount} / {w.capacity} <span className="text-[12px] text-ink-m font-normal">burgers</span>
                       </span>
                     </div>
 
@@ -399,7 +399,7 @@ export function WindowsScreen() {
       {/* Backdrop with blur for background */}
       {isDrawerOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[3px] transition-opacity animate-in fade-in duration-200"
+          className="fixed inset-x-0 top-20 bottom-0 z-40 bg-black/30 backdrop-blur-[3px] transition-opacity animate-in fade-in duration-200"
           onClick={closeDrawer}
           aria-label="Cerrar panel de horario"
         />
@@ -408,7 +408,7 @@ export function WindowsScreen() {
       {/* Right Side Panel */}
       <div
         className={cn(
-          'fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-[380px] sm:max-w-[420px] flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-200 ease-out',
+          'fixed top-20 bottom-0 right-0 z-50 flex w-full max-w-[380px] sm:max-w-[420px] flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-200 ease-out',
           isDrawerOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none',
         )}
       >
@@ -421,10 +421,10 @@ export function WindowsScreen() {
                   <Clock className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[14px] font-bold text-ink truncate">
+                  <h3 className="text-[15px] font-bold text-ink truncate">
                     {editing ? 'Editar Horario' : 'Configurar Nuevo Horario'}
                   </h3>
-                  <p className="text-[10px] text-ink-m truncate">
+                  <p className="text-[12px] text-ink-m truncate">
                     {editing
                       ? 'Modifica la hora de despacho y la capacidad'
                       : 'Define un nuevo turno de despacho y cocina'}
@@ -444,7 +444,7 @@ export function WindowsScreen() {
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
               {error && (
-                <div className="rounded-brand border border-danger-b bg-danger-bg p-2.5 text-[11px] font-semibold text-danger">
+                <div className="rounded-brand border border-danger-b bg-danger-bg p-2.5 text-[12px] font-semibold text-danger">
                   {error}
                 </div>
               )}
@@ -464,7 +464,7 @@ export function WindowsScreen() {
                     if (error) setError(null)
                   }}
                 />
-                <p className="mt-1 text-[10px] text-ink-m">
+                <p className="mt-1 text-[12px] text-ink-m">
                   Hora exacta en que el pedido debe estar listo para retiro por el cliente.
                 </p>
               </div>
@@ -483,7 +483,7 @@ export function WindowsScreen() {
                   suppressHydrationWarning
                   onChange={(e) => setCapacity(Number(e.target.value))}
                 />
-                <p className="mt-1 text-[10px] text-ink-m">
+                <p className="mt-1 text-[12px] text-ink-m">
                   Límite máximo de hamburguesas que la cocina puede producir para este horario.
                 </p>
               </div>
